@@ -373,6 +373,19 @@
       });
     });
 
+    (bug.fixes || []).forEach((fix) => {
+      const review = fix.review;
+      if (!review || Number(review.verdict) !== 1) return;
+
+      events.push({
+        time: new Date(review.reviewedAt).getTime() || 0,
+        dateStr: formatDateTime(review.reviewedAt),
+        userId: review.reviewerId,
+        headerHtml: 'вернул(а) тикет на доработку',
+        bodyHtml: `<div class="activity-comment">Причина: ${escapeHtml(review.comment || 'не указана')}</div>`,
+      });
+    });
+
     // 4. Комментарии
     (bug.comments || []).forEach((c) => {
       events.push({
@@ -633,6 +646,10 @@
         : 'Укажите, что нужно доработать (комментарий):';
     const commentInput = window.prompt(promptTitle, '');
     if (commentInput === null) return;
+    
+    if (verdict === 1 && !commentInput.trim()) {
+      return showAlert('Укажите причину возврата.');
+    }
 
     try {
       await EduApi.request(`/api/bugs/${encodeURIComponent(state.bugId)}/review`, {
