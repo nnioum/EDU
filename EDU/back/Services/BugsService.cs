@@ -353,6 +353,17 @@ public class BugsService(AppDbContext db, IAccessPolicy policy) : IBugsService
         return (ProjectOperationStatus.Success, history);
     }
 
+    public async Task<ProjectOperationStatus> DeleteBugAsync(Guid bugId, Guid actorId)
+    {
+        var access = await policy.CanDeleteBugAsync(bugId, actorId);
+        if (access != ProjectOperationStatus.Success)
+            return access;
+
+        // комментарии, история, исправления и вложения удалит сама база (каскад)
+        await db.Bugs.Where(b => b.Id == bugId).ExecuteDeleteAsync();
+        return ProjectOperationStatus.Success;
+    }
+
     private async Task<(ProjectOperationStatus Status, Bug? Bug)> OpenAsync(
         Func<Guid, Guid, Task<ProjectOperationStatus>> check, Guid bugId, Guid userId)
     {

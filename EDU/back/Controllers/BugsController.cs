@@ -122,6 +122,14 @@ public class BugsController(IBugsService bugs) : ControllerBase
         return status == ProjectOperationStatus.Success ? Ok(history) : Error(status);
     }
 
+    [HttpDelete("bugs/{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Delete(Guid id)
+    {
+        var status = await bugs.DeleteBugAsync(id, User.GetUserId());
+        return status == ProjectOperationStatus.Success ? NoContent() : Error(status);
+    }
+
     private IActionResult Error(ProjectOperationStatus status) => status switch
     {
         ProjectOperationStatus.NotFound =>
