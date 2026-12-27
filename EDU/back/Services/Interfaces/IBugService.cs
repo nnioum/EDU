@@ -43,4 +43,5 @@ public interface IBugsService
 
     Task<(ProjectOperationStatus Status, List<BugHistoryResponse>? History)> GetHistoryAsync(
         Guid bugId, Guid userId);
+    Task<ProjectOperationStatus> DeleteBugAsync(Guid bugId, Guid actorId);
 }

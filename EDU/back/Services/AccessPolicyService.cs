@@ -273,12 +273,28 @@ public class AccessPolicyService(AppDbContext db) : IAccessPolicy
             .FirstOrDefaultAsync(p => p.Id == projectId);
     }
 
+    public async Task<ProjectOperationStatus> CanDeleteBugAsync(Guid bugId, Guid userId)
+    {
+        var context = await LoadBugContextAsync(bugId);
+        if (context == null)
+            return ProjectOperationStatus.NotFound;
+
+        var isManager = context.Project.HasRole(userId, Role.Manager);
+        var isOwnBugOfTester = context.Project.HasRole(userId, Role.Tester) && context.AuthorId == userId;
+        if (!isManager && !isOwnBugOfTester)
+            return ProjectOperationStatus.Forbidden;
+
+        return context.Project.Archived
+            ? ProjectOperationStatus.ProjectArchived
+            : ProjectOperationStatus.Success;
+    }
+
     private async Task<BugAccessContext?> LoadBugContextAsync(Guid bugId)
     {
         var bug = await db.Bugs
             .AsNoTracking()
             .Where(b => b.Id == bugId)
-            .Select(b => new { b.ProjectId, b.Status, b.AssigneeId })
+            .Select(b => new { b.ProjectId, b.Status, b.AssigneeId, b.AuthorId })
             .FirstOrDefaultAsync();
 
         if (bug == null)
@@ -288,7 +304,7 @@ public class AccessPolicyService(AppDbContext db) : IAccessPolicy
         if (project == null)
             return null;
 
-        return new BugAccessContext(project, bug.Status, bug.AssigneeId);
+        return new BugAccessContext(project, bug.Status, bug.AssigneeId, bug.AuthorId);
     }
 
     private static ProjectOperationStatus CheckMemberInActiveProject(Project project, Guid userId)
@@ -311,5 +327,5 @@ public class AccessPolicyService(AppDbContext db) : IAccessPolicy
             : ProjectOperationStatus.Success;
     }
 
-    private sealed record BugAccessContext(Project Project, BugStatus Status, Guid? AssigneeId);
+    private sealed record BugAccessContext(Project Project, BugStatus Status, Guid? AssigneeId, Guid AuthorId);
 }

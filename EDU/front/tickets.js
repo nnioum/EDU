@@ -208,6 +208,7 @@
           </td>
         </tr>
       `;
+      window.onTicketsRendered?.([]);
       return;
     }
 
@@ -235,6 +236,7 @@
         `;
       })
       .join('');
+      window.onTicketsRendered?.(items);
   }
 
   function renderMessage(text, isError = false) {
@@ -289,7 +291,8 @@
         const data = await apiRequest(`${CONFIG.endpoints.projectBugs(selectedProjectId)}${query}`);
         const list = Array.isArray(data) ? data : [];
         const projectName = state.projectsMap.get(String(selectedProjectId)) || '—';
-        mergedItems = list.map((bug) => ({ ...bug, projectName }));
+        const myRoles = state.projects.find((p) => String(p.id) === String(selectedProjectId))?.myRoles;
+        mergedItems = list.map((bug) => ({ ...bug, projectName, myRoles }));
       } else {
         if (state.projects.length === 0) {
           renderMessage('У вас пока нет доступных проектов');
@@ -302,7 +305,7 @@
             const projName = state.projectsMap.get(String(projId)) || '—';
             const data = await apiRequest(`${CONFIG.endpoints.projectBugs(projId)}${query}`);
             const list = Array.isArray(data) ? data : [];
-            return list.map((bug) => ({ ...bug, projectName: projName }));
+            return list.map((bug) => ({ ...bug, projectName: projName, myRoles: proj.myRoles }));
           })
         );
 
@@ -387,6 +390,8 @@
     }
   }
 
+  window.reloadTickets = loadTickets;
+  
   document.addEventListener('DOMContentLoaded', async () => {
     bindEvents();
     try {

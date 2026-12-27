@@ -23,4 +23,5 @@ public interface IAccessPolicy
     Task<ProjectOperationStatus> CanReviewFixAsync(Guid bugId, Guid userId);
     Task<ProjectOperationStatus> CanRejectBugAsync(Guid bugId, Guid userId);
     Task<ProjectOperationStatus> CanReopenBugAsync(Guid bugId, Guid userId);
+    Task<ProjectOperationStatus> CanDeleteBugAsync(Guid bugId, Guid userId);
 }

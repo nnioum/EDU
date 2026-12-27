@@ -443,3 +443,70 @@ body[data-role="developer"] .nav-section[data-role-only~="developer"],
 body[data-role="manager"] .nav-section[data-role-only~="manager"] {
   display: flex;
 }
+
+.header-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.table-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.button-delete,
+.button-delete:hover:not(:disabled) {
+  margin-left: auto;
+  border-color: var(--color-danger);
+  background: var(--color-danger);
+  color: #fff;
+}
+
+.button-delete:disabled {
+  border-color: var(--color-page);
+  background: var(--color-page);
+  color: #9ca3af;
+}
+
+.button[hidden] {
+  display: none;
+}
+
+.select-cell {
+  width: 48px;
+}
+
+.select-cell input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-danger);
+}
+
+.row-selected {
+  background: var(--color-danger-soft);
+}
+
+.row-locked {
+  opacity: 0.45;
+}
+
+body:has(#selectColumn[hidden]) #deleteModeBtn {
+  border-color: var(--color-danger);
+  background: var(--color-danger);
+  color: #fff;
+}
+
+#deleteModal .modal {
+  text-align: center;
+}
+
+#deleteModal .modal-footer,
+#deleteModal .modal-footer-right {
+  justify-content: center;
+  width: 100%;
+}
+
+#deleteModal .button-delete {
+  margin-left: 0;
+}

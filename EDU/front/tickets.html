@@ -68,12 +68,12 @@
                 Все тикеты команды в одном рабочем пространстве
               </p>
             </div>
-            <a
-              class="button button-primary"
-              href="create-ticket.html"
-              data-role-only="tester"
-              >+ Создать тикет</a
-            >
+            <div class="header-actions">
+              <button class="button" type="button" id="deleteModeBtn" data-role-only="tester manager">
+                − Удалить тикет
+              </button>
+              <a class="button button-primary" href="create-ticket.html" data-role-only="tester">+ Создать тикет</a>
+          </div>
           </div>
           <div class="toolbar">
             <input
@@ -90,6 +90,7 @@
             <table class="table">
               <thead>
                 <tr>
+                  <th id="selectColumn" hidden></th>
                   <th>ID</th>
                   <th>Название</th>
                   <th>Проект</th>
@@ -100,7 +101,13 @@
               </thead>
               <tbody id="ticketsTableBody"></tbody>
             </table>
-            <div class="table-footer" id="ticketsCount">Всего тикетов: 0</div>
+            <div class="table-footer table-footer-actions">
+              <span id="ticketsCount">Всего тикетов: 0</span>
+              <span id="selectedCount"></span>
+              <button class="button button-delete" type="button" id="deleteSelectedBtn" hidden>
+                Удалить
+              </button>
+          </div>
           </div>
         </main>
       </div>
@@ -181,9 +188,23 @@
       </div>
     </div>
 
+    <div class="modal-backdrop" id="deleteModal" hidden>
+      <div class="modal">
+        <h2 class="modal-title" id="deleteTitle"></h2>
+        <p id="deleteText"></p>
+        <div class="modal-footer">
+          <div class="modal-footer-right">
+            <button class="button" type="button" id="cancelDeleteBtn">Отмена</button>
+            <button class="button button-delete" type="button" id="confirmDeleteBtn">Удалить</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <script src="api.js"></script>
     <script src="session.js"></script>
     <script src="role.js"></script>
     <script src="tickets.js"></script>
+    <script src="delete-tickets.js"></script>
   </body>
 </html>
