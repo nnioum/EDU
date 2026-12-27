@@ -312,7 +312,7 @@
           }
         });
 
-        mergedItems.sort((a, b) => (a.number ?? 0) - (b.number ?? 0));
+        mergedItems.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
       }
 
       const filtered = applyClientSideFilters(mergedItems);
